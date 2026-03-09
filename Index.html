@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopHub E-Commerce - Full Functional</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="loginPage" class="login-container">
+   <div class="login-box">
+    <div class="login-logo">
+     <h1>ShopHub</h1>
+     <p>E-Commerce Platform</p>
+    </div>
+    <div class="login-form">
+     <div id="loginForm">
+      <h2>Login to Your Account</h2>
+      <div id="loginError" class="login-error"></div>
+      <div class="form-group"><label>Username</label> <input type="text" id="loginUsername" placeholder="Enter your username">
+      </div>
+      <div class="form-group"><label>Password</label> <input type="password" id="loginPassword" placeholder="Enter your password">
+      </div><button class="btn btn-primary" style="width: 100%; padding: 0.75rem;" onclick="handleLogin()">Login</button>
+      <div style="text-align: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+       <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Don't have an account?</p>
+       <button style="background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline;" onclick="switchAuthTab('register')">Create one here</button>
+      </div>
+      <div class="login-hint">
+       <p><strong>Demo Credentials:</strong></p>
+       <p>👤 <strong>Customer:</strong> customer / pass123</p>
+       <p>👨‍💼 <strong>Admin:</strong> admin / admin123</p>
+      </div>
+     </div>
+
+     <div id="registerForm" style="display: none;">
+      <h2>Create New Account</h2>
+      <div id="registerError" class="login-error"></div>
+      <div class="form-group"><label>Username</label> <input type="text" id="registerUsername" placeholder="Choose a username">
+      </div>
+      <div class="form-group"><label>Password</label> <input type="password" id="registerPassword" placeholder="Enter a password (min 6 chars)">
+      </div>
+      <div class="form-group"><label>Confirm Password</label> <input type="password" id="registerConfirm" placeholder="Confirm your password">
+      </div><button class="btn btn-primary" style="width: 100%; padding: 0.75rem;" onclick="handleRegister()">Create Account</button>
+      <div style="text-align: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+       <button style="background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline;" onclick="switchAuthTab('login')">← Back to Login</button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="appPage" class="app-container" style="display: none;">
+   <nav class="nav-sidebar">
+    <div class="logo">
+     <h1>ShopHub</h1>
+    </div>
+    <div class="nav-section">
+     <div class="nav-section-title">
+      Customer
+     </div>
+     <div class="nav-item active" data-page="shopping">
+      🛍️ Shop
+     </div>
+     <div class="nav-item" data-page="cart">
+      🛒 Cart
+     </div>
+     <div class="nav-item" data-page="orders">
+      📜 Order History
+     </div>
+    </div>
+    <div class="nav-section admin-only" style="display: none;">
+     <div class="nav-section-title">
+      Admin
+     </div>
+     <div class="nav-item admin-only" data-page="admin">
+      📦 Manage Items
+     </div>
+     <div class="nav-item admin-only" data-page="analytics">
+      📊 Analytics
+     </div>
+    </div><button class="logout-btn" onclick="logout()">🚪 Logout</button>
+   </nav>
+   <div class="main-content">
+    <div class="top-bar">
+     <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search products...">
+     </div>
+     <div class="user-avatar">
+      A
+     </div>
+    </div>
+    <div class="scroll-area">
+     <!-- Shopping Page -->
+     <div id="shopping" class="pages-container active">
+      <div class="page-content">
+       <div class="hero-section">
+        <h2>Welcome to ShopHub</h2>
+        <p>Discover amazing products at great prices</p>
+       </div>
+       <div class="filters-bar">
+        <button class="filter-btn active" onclick="filterCategory('all', event)">All</button> <button class="filter-btn" onclick="filterCategory('electronics', event)">Electronics</button> <button class="filter-btn" onclick="filterCategory('fashion', event)">Fashion</button> <button class="filter-btn" onclick="filterCategory('home', event)">Home</button> <button class="filter-btn" onclick="filterCategory('books', event)">Books</button>
+       </div>
+       <div class="products-grid" id="productsGrid"></div>
+      </div>
+     </div><!-- Cart Page -->
+     <div id="cart" class="pages-container">
+      <div class="page-content">
+       <h2 style="margin-bottom: 1.5rem; color: var(--primary);">Shopping Cart</h2>
+       <div id="cartContainer">
+        <p style="text-align: center; padding: 3rem; color: var(--text-secondary);">Your cart is empty</p>
+       </div>
+      </div>
+     </div><!-- Order History Page -->
+     <div id="orders" class="pages-container">
+      <div class="page-content">
+       <h2 style="margin-bottom: 1.5rem; color: var(--primary);">📜 Your Order History</h2>
+       <div id="orderHistoryContainer">
+        <p style="text-align: center; padding: 3rem; color: var(--text-secondary);\">Loading your orders...</p>
+       </div>
+      </div>
+     </div><!-- Admin Page -->
+     <div id="admin" class="pages-container">
+      <div class="page-content">
+       <h2 style="margin-bottom: 2rem; color: var(--primary);">Manage Inventory</h2>
+       <div class="admin-container">
+        <div class="admin-card">
+         <h3>Add New Category</h3>
+         <div class="form-group">
+          <label>Category Name</label> <input type="text" id="categoryName" placeholder="e.g., Electronics">
+         </div><button class="btn btn-primary" onclick="addCategory()">Add Category</button>
+        </div>
+        <div class="admin-card">
+         <h3>Add New Item</h3>
+         <div class="form-group">
+          <label>Product Name</label> <input type="text" id="itemName" placeholder="Product name">
+         </div>
+         <div class="form-group">
+          <label>Category</label> <select id="itemCategory"> <option>Select Category</option> </select>
+         </div>
+         <div class="form-group">
+          <label>Price ($)</label> <input type="number" id="itemPrice" placeholder="0.00" step="0.01">
+         </div>
+         <div class="form-group">
+          <label>Stock</label> <input type="number" id="itemStock" placeholder="0">
+         </div><button class="btn btn-primary" onclick="addItem()">Add Item</button>
+        </div>
+       </div>
+       <div class="table-container">
+        <h3 style="margin-bottom: 1rem;">All Items</h3>
+        <table class="items-table">
+         <thead>
+          <tr>
+           <th>Product Name</th>
+           <th>Category</th>
+           <th>Price</th>
+           <th>Stock</th>
+           <th>Action</th>
+          </tr>
+         </thead>
+         <tbody id="itemsTableBody"></tbody>
+        </table>
+       </div>
+      </div>
+     </div><!-- Analytics Page -->
+     <div id="analytics" class="pages-container">
+      <div class="page-content">
+       <h2 style="margin-bottom: 2rem; color: var(--primary);">Sales Analytics Dashboard</h2>
+       <div class="stats-grid">
+        <div class="stat-card">
+         <div class="stat-label">
+          Total Revenue
+         </div>
+         <div class="stat-value" id="totalRevenueValue">
+          $0.00
+         </div>
+        </div>
+        <div class="stat-card">
+         <div class="stat-label">
+          Total Orders
+         </div>
+         <div class="stat-value" id="totalOrdersValue">
+          0
+         </div>
+        </div>
+        <div class="stat-card">
+         <div class="stat-label">
+          Total Customers
+         </div>
+         <div class="stat-value" id="totalCustomersValue">
+          0
+         </div>
+        </div>
+        <div class="stat-card">
+         <div class="stat-label">
+          Avg Order Value
+         </div>
+         <div class="stat-value" id="avgOrderValue">
+          $0.00
+         </div>
+        </div>
+       </div>
+       <div class="charts-container">
+        <div class="chart-card">
+         <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Revenue by Category</h3>
+         <div class="chart" id="categoryChart"></div>
+        </div>
+        <div class="chart-card">
+         <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Top 5 Best Sellers</h3>
+         <div class="chart" id="productsChart"></div>
+        </div>
+       </div>
+       <div class="table-container" style="margin-top: 2rem;">
+        <h3 style="margin-bottom: 1rem;">Recent Transactions</h3>
+        <table class="items-table">
+         <thead>
+          <tr>
+           <th>Order ID</th>
+           <th>Product</th>
+           <th>Amount</th>
+           <th>Date</th>
+          </tr>
+         </thead>
+         <tbody id="transactionsBody"></tbody>
+        </table>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    let token = localStorage.getItem('token') || null;
+    let currentUser = JSON.parse(localStorage.getItem('user')) || null;
+
+    let categories = [];
+    let products = [];
+    let cart = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (token && currentUser) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appPage').style.display = 'flex';
+            document.querySelector('.user-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            updateUIForRole();
+            loadCategories();
+            loadProducts();
+        }
+        setupNavigation();
+    });
+
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        loadProducts('all', this.value.trim());
+    });
+
+    function authHeaders() {
+        return token ? { 'Authorization': `Bearer ${token}` } : {};
+    }
+
+    async function loadCategories() {
+        try {
+            const res = await fetch('http://localhost:5000/api/categories');
+            categories = await res.json();
+            updateCategoryFilters();
+            updateCategorySelect();
+        } catch (err) {
+            console.error('Failed to load categories:', err);
+        }
+    }
+
+    function updateCategoryFilters() {
+        const filterBar = document.querySelector('.filters-bar');
+        filterBar.innerHTML = '<button class="filter-btn active" onclick="filterCategory(\'all\', event)">All</button>' +
+            categories.map(c => `<button class="filter-btn" onclick="filterCategory('${c}', event)">${c}</button>`).join('');
+    }
+
+    async function loadProducts(category = 'all', search = '') {
+        let url = 'http://localhost:5000/api/products?';
+        if (category !== 'all') url += `category=${category}&`;
+        if (search) url += `search=${encodeURIComponent(search)}&`;
+        try {
+            const res = await fetch(url);
+            products = await res.json();
+            renderProducts(products);
+        } catch (err) {
+            console.error('Failed to load products:', err);
+            document.getElementById('productsGrid').innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">Failed to load products</div>';
+        }
+    }
+
+    function renderProducts(prods) {
+        const grid = document.getElementById('productsGrid');
+        if (!prods.length) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">No products found</div>';
+            return;
+        }
+        grid.innerHTML = prods.map(p => `
+            <div class="product-card">
+                ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+                <div class="product-image">
+                    ${p.image ? `<img src="${p.image}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 0.5rem;">` : (p.icon || '📦')}
+                </div>
+                <div class="product-info">
+                    <div style="font-size: 0.8rem; color: var(--primary); text-transform: uppercase; margin-bottom: 0.5rem;">${p.category}</div>
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">$${p.price.toFixed(2)}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">⭐ ${p.rating || 4.5} • ${p.stock} in stock</div>
+                    <button class="add-to-cart-btn" onclick="addToCart('${p._id}', '${p.name}', ${p.price})">Add to Cart</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterCategory(category, event) {
+        event.preventDefault();
+        loadProducts(category);
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    function addToCart(id, name, price) {
+        const item = cart.find(i => i.id === id);
+        if (item) {
+            item.quantity++;
+        } else {
+            cart.push({ id, name, price, quantity: 1 });
+        }
+        updateCartView();
+        showNotification(`${name} added to cart!`);
+    }
+
+    function updateCartView() {
+        const container = document.getElementById('cartContainer');
+        if (!cart.length) {
+            container.innerHTML = '<p style="text-align: center; padding: 3rem; color: var(--text-secondary);">Your cart is empty</p>';
+            return;
+        }
+        const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        container.innerHTML = `
+            <div style="display: grid; gap: 1rem; margin-bottom: 2rem;">
+                ${cart.map(item => `
+                    <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600;">${item.name}</div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">$${item.price.toFixed(2)} x ${item.quantity}</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="font-weight: 600; color: var(--accent);">$${(item.price * item.quantity).toFixed(2)}</div>
+                            <button class="btn btn-danger" onclick="removeFromCart('${item.id}')">Remove</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid var(--primary); border-radius: 0.5rem; padding: 1.5rem; text-align: right; margin-bottom: 2rem;">
+                <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Total</div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">$${total.toFixed(2)}</div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; padding: 1rem;" onclick="checkout()">Proceed to Checkout</button>
+        `;
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        updateCartView();
+        showNotification('Item removed from cart');
+    }
+
+    async function checkout() {
+        if (!cart.length) {
+            showNotification('Cart is empty', 'error');
+            return;
+        }
+
+        const items = cart.map(item => ({ productId: item.id, quantity: item.quantity }));
+
+        try {
+            const res = await fetch('http://localhost:5000/api/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...authHeaders()
+                },
+                body: JSON.stringify({ items })
+            });
+            if (!res.ok) throw new Error('Checkout failed');
+            const order = await res.json();
+            showNotification('Order placed successfully!');
+            cart = [];
+            updateCartView();
+            loadProducts(); // refresh stock
+        } catch (err) {
+            showNotification(err.message, 'error');
+        }
+    }
+
+    async function addCategory() {
+        const name = document.getElementById('categoryName').value.trim().toLowerCase();
+        if (!name) {
+            showNotification('Please enter a category name', 'error');
+            return;
+        }
+        // Note: Categories are derived from products, so adding a category requires adding a product with that category
+        showNotification('Categories are auto-generated from products. Add a product with this category instead.', 'error');
+    }
+
+    async function addItem() {
+        const name = document.getElementById('itemName').value.trim();
+        const category = document.getElementById('itemCategory').value;
+        const price = parseFloat(document.getElementById('itemPrice').value);
+        const stock = parseInt(document.getElementById('itemStock').value);
+
+        if (!name || category === 'Select Category' || isNaN(price) || isNaN(stock)) {
+            showNotification('Please fill all fields correctly', 'error');
+            return;
+        }
+
+        try {
+            const res = await fetch('http://localhost:5000/api/products', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...authHeaders()
+                },
+                body: JSON.stringify({ name, category, price, stock })
+            });
+            if (!res.ok) throw new Error('Failed to add item');
+            showNotification('Item added!');
+            loadProducts();
+            loadCategories();
+        } catch (err) {
+            showNotification(err.message, 'error');
+        }
+    }
+
+    function updateCategorySelect() {
+        const select = document.getElementById('itemCategory');
+        select.innerHTML = '<option>Select Category</option>' +
+            categories.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    async function renderItemsTable() {
+        try {
+            const res = await fetch('http://localhost:5000/api/products');
+            const prods = await res.json();
+            document.getElementById('itemsTableBody').innerHTML = prods.map(p => `
+                <tr>
+                    <td>${p.name}</td>
+                    <td><span style="background: rgba(99, 102, 241, 0.2); color: var(--primary); padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.85rem;">${p.category}</span></td>
+                    <td>$${p.price.toFixed(2)}</td>
+                    <td>${p.stock}</td>
+                    <td><button class="btn btn-danger" onclick="deleteItem('${p._id}')">Delete</button></td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            console.error('Failed to load items:', err);
+        }
+    }
+
+    async function deleteItem(id) {
+        try {
+            const res = await fetch(`http://localhost:5000/api/products/${id}`, {
+                method: 'DELETE',
+                headers: authHeaders()
+            });
+            if (!res.ok) throw new Error('Delete failed');
+            showNotification('Item deleted');
+            loadProducts();
+            renderItemsTable();
+        } catch (err) {
+            showNotification(err.message, 'error');
+        }
+    }
+
+    async function updateAnalytics() {
+        try {
+            const res = await fetch('http://localhost:5000/api/orders/all', {
+                headers: authHeaders()
+            });
+            if (!res.ok) throw new Error('Failed to fetch orders');
+            const orders = await res.json();
+            
+            if (!orders || orders.length === 0) {
+                document.getElementById('totalRevenueValue').textContent = '$0.00';
+                document.getElementById('totalOrdersValue').textContent = '0';
+                document.getElementById('totalCustomersValue').textContent = '0';
+                document.getElementById('avgOrderValue').textContent = '$0.00';
+                document.getElementById('categoryChart').innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No data available</div>';
+                document.getElementById('productsChart').innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No data available</div>';
+                return;
+            }
+            
+            const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+            const avgOrder = orders.length ? totalRevenue / orders.length : 0;
+
+            document.getElementById('totalRevenueValue').textContent = '$' + totalRevenue.toFixed(2);
+            document.getElementById('totalOrdersValue').textContent = orders.length;
+            document.getElementById('totalCustomersValue').textContent = new Set(orders.map(o => typeof o.user === 'object' ? o.user._id : o.user)).size;
+            document.getElementById('avgOrderValue').textContent = '$' + avgOrder.toFixed(2);
+
+            // Category chart - Revenue by Category
+            const catChart = {};
+            orders.forEach(order => {
+                if (order.items && order.items.length > 0) {
+                    order.items.forEach(item => {
+                        if (item.product && item.product.category) {
+                            const cat = item.product.category;
+                            const revenue = item.price * item.quantity;
+                            catChart[cat] = (catChart[cat] || 0) + revenue;
+                        }
+                    });
+                }
+            });
+
+            const categoryChart = document.getElementById('categoryChart');
+            if (Object.keys(catChart).length === 0) {
+                categoryChart.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No category data</div>';
+            } else {
+                const maxCat = Math.max(...Object.values(catChart), 1);
+                const colors = ['#6366f1', '#f59e0b', '#10b981', '#ec4899', '#06b6d4'];
+
+                categoryChart.innerHTML = `
+                    <div style="height: 300px; display: flex; align-items: flex-end; justify-content: space-around; padding: 2rem 1rem; gap: 1rem;">
+                        ${Object.entries(catChart).map((entry, idx) => {
+                            const height = (entry[1] / maxCat) * 100;
+                            return `
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;">
+                                    <div style="font-size: 0.75rem; font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">$${entry[1].toFixed(0)}</div>
+                                    <div style="width: 100%; height: ${Math.max(height, 30)}px; background: linear-gradient(180deg, ${colors[idx % colors.length]}, ${colors[(idx + 1) % colors.length]}); border-radius: 0.25rem;"></div>
+                                    <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.5rem; text-align: center; word-break: break-word;">${entry[0]}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // Products chart (Top 5 Best Sellers)
+            const prodChart = {};
+            orders.forEach(order => {
+                if (order.items && order.items.length > 0) {
+                    order.items.forEach(item => {
+                        if (item.product && item.product.name) {
+                            const name = item.product.name;
+                            prodChart[name] = (prodChart[name] || 0) + item.quantity;
+                        }
+                    });
+                }
+            });
+
+            const topProducts = Object.entries(prodChart).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const productsChart = document.getElementById('productsChart');
+            
+            if (topProducts.length === 0) {
+                productsChart.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No product data</div>';
+            } else {
+                const maxProd = Math.max(...topProducts.map(p => p[1]), 1);
+                const colors = ['#6366f1', '#f59e0b', '#10b981', '#ec4899', '#06b6d4'];
+
+                productsChart.innerHTML = `
+                    <div style="height: 300px; display: flex; align-items: flex-end; justify-content: space-around; padding: 2rem 1rem; gap: 1rem;">
+                        ${topProducts.map((p, idx) => {
+                            const height = (p[1] / maxProd) * 100;
+                            return `
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;">
+                                    <div style="font-size: 0.75rem; font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">${p[1]} sold</div>
+                                    <div style="width: 100%; height: ${Math.max(height, 30)}px; background: linear-gradient(180deg, ${colors[idx % colors.length]}, ${colors[(idx + 1) % colors.length]}); border-radius: 0.25rem;"></div>
+                                    <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.5rem; text-align: center; word-break: break-word;">${p[0].substring(0, 12)}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            const tbody = document.getElementById('transactionsBody');
+            if (!orders.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-secondary);">No transactions yet</td></tr>';
+            } else {
+                tbody.innerHTML = orders.slice(-5).reverse().map(order => `
+                    <tr>
+                        <td>#${order._id.toString().slice(-6)}</td>
+                        <td>${order.items.map(i => i.product ? i.product.name : 'Unknown').join(', ')}</td>
+                        <td>$${order.total.toFixed(2)}</td>
+                        <td>${new Date(order.date).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+            }
+        } catch (err) {
+            console.error('Failed to load analytics:', err);
+            document.getElementById('categoryChart').innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--danger);">Error loading data</div>';
+            document.getElementById('productsChart').innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--danger);">Error loading data</div>';
+        }
+    }
+
+    function setupNavigation() {
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const pageId = this.getAttribute('data-page');
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.pages-container').forEach(page => page.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+                if (pageId === 'analytics') updateAnalytics();
+                if (pageId === 'manage') renderItemsTable();
+                if (pageId === 'orders') loadOrderHistory();
+            });
+        });
+    }
+
+    function showNotification(message, type = 'success') {
+        const div = document.createElement('div');
+        div.style.cssText = `
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: ${type === 'success' ? 'var(--success)' : 'var(--danger)'};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            z-index: 2000;
+            animation: slideUp 0.3s ease;
+        `;
+        div.textContent = message;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 3000);
+    }
+
+    function switchAuthTab(tab) {
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+
+        if (tab === 'login') {
+            loginForm.style.display = 'block';
+            registerForm.style.display = 'none';
+            loginTab.style.color = 'var(--primary)';
+            loginTab.style.borderBottom = '3px solid var(--primary)';
+            registerTab.style.color = 'var(--text-secondary)';
+            registerTab.style.borderBottom = 'none';
+        } else {
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+            loginTab.style.color = 'var(--text-secondary)';
+            loginTab.style.borderBottom = 'none';
+            registerTab.style.color = 'var(--primary)';
+            registerTab.style.borderBottom = '3px solid var(--primary)';
+        }
+    }
+
+    async function handleRegister() {
+        const username = document.getElementById('registerUsername').value.trim();
+        const password = document.getElementById('registerPassword').value;
+        const confirm = document.getElementById('registerConfirm').value;
+        const errorDiv = document.getElementById('registerError');
+
+        if (!username || !password || !confirm) {
+            showNotification('Please fill all fields', 'error');
+            return;
+        }
+
+        if (username.length < 3) {
+            showNotification('Username must be at least 3 characters', 'error');
+            return;
+        }
+
+        if (password.length < 6) {
+            showNotification('Password must be at least 6 characters', 'error');
+            return;
+        }
+
+        if (password !== confirm) {
+            showNotification('Passwords do not match', 'error');
+            return;
+        }
+
+        try {
+            const res = await fetch('http://localhost:5000/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, role: 'customer' })
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                errorDiv.textContent = data.message || 'Registration failed';
+                errorDiv.classList.add('show');
+                setTimeout(() => errorDiv.classList.remove('show'), 3000);
+                return;
+            }
+
+            // Auto-login with the returned token
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('username', data.user.username);
+            localStorage.setItem('role', data.user.role);
+            
+            showNotification('✅ Account created successfully! Welcome to ShopHub!', 'success');
+            
+            // Clear form
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('registerConfirm').value = '';
+            
+            // Show app page
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appPage').style.display = 'flex';
+            
+            // Update UI
+            updateAdminVisibility();
+            loadProducts();
+        } catch (err) {
+            showNotification('Registration failed: ' + err.message, 'error');
+        }
+    }
+
+    async function loadOrderHistory() {
+        try {
+            const res = await fetch('http://localhost:5000/api/orders/myorders', {
+                headers: authHeaders()
+            });
+            if (!res.ok) throw new Error('Failed to load orders');
+            const orders = await res.json();
+
+            const container = document.getElementById('orderHistoryContainer');
+
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 3rem; color: var(--text-secondary);">📭 You haven\'t ordered anything yet. Start shopping to see your orders here!</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div style="display: grid; gap: 1.5rem;">
+                    ${orders.map(order => `
+                        <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--primary);">Order #${order._id.toString().slice(-6).toUpperCase()}</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary);">📅 ${new Date(order.date).toLocaleDateString()} at ${new Date(order.date).toLocaleTimeString()}</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 1.25rem; font-weight: 700; color: var(--accent);">$${order.total.toFixed(2)}</div>
+                                    <div style="font-size: 0.85rem; background: #10b98133; color: #059669; padding: 0.25rem 0.75rem; border-radius: 0.25rem; display: inline-block;">✅ ${order.status}</div>
+                                </div>
+                            </div>
+                            <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+                                <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text-secondary);">Items:</div>
+                                <div style="display: grid; gap: 0.5rem;">
+                                    ${order.items.map(item => `
+                                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary);">
+                                            <span>${item.product ? item.product.name : 'Unknown Product'} × ${item.quantity}</span>
+                                            <span style="color: var(--primary); font-weight: 600;">$${(item.price * item.quantity).toFixed(2)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } catch (err) {
+            console.error('Failed to load order history:', err);
+            document.getElementById('orderHistoryContainer').innerHTML = '<p style="text-align: center; padding: 3rem; color: var(--text-secondary);">📭 You haven\'t ordered anything yet. Start shopping to see your orders here!</p>';
+        }
+    }
+
+    async function handleLogin() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const errorDiv = document.getElementById('loginError');
+
+        try {
+            const res = await fetch('http://localhost:5000/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message);
+
+            token = data.token;
+            currentUser = data.user;
+            localStorage.setItem('token', token);
+            localStorage.setItem('user', JSON.stringify(currentUser));
+
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appPage').style.display = 'flex';
+            document.querySelector('.user-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            updateUIForRole();
+            loadCategories();
+            loadProducts();
+            showNotification(`Welcome, ${currentUser.username}!`);
+        } catch (err) {
+            showLoginError(errorDiv, err.message);
+        }
+    }
+
+    function showLoginError(errorDiv, message) {
+        errorDiv.textContent = message;
+        errorDiv.classList.add('show');
+        setTimeout(() => {
+            errorDiv.classList.remove('show');
+        }, 3000);
+    }
+
+    function logout() {
+        token = null;
+        currentUser = null;
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        showNotification('Logged out!');
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('appPage').style.display = 'none';
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('loginError').classList.remove('show');
+        document.getElementById('loginError').textContent = '';
+    }
+
+    function updateUIForRole() {
+        const adminItems = document.querySelectorAll('.admin-only');
+        if (currentUser && currentUser.role === 'admin') {
+            adminItems.forEach(item => item.style.display = 'block');
+        } else {
+            adminItems.forEach(item => item.style.display = 'none');
+            document.querySelector('[data-page="shopping"]').click();
+        }
+    }
+
+    const style = document.createElement('style');
+    style.textContent = '@keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }';
+    document.head.appendChild(style);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d92bf31943d3a46',t:'MTc3Mjk4MjQxOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
